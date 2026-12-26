@@ -1,7 +1,9 @@
-import { createSlice } from "@reduxjs/toolkit";
-import { fetchContacts, addContact, deleteContact } from "./contactsOps";
+import { createSlice, createEntityAdapter } from '@reduxjs/toolkit';
+import { fetchContacts, addContact, deleteContact } from './operations';
 
-const handlePending = (state) => {
+export const contactsAdapter = createEntityAdapter();
+
+const handlePending = state => {
   state.isLoading = true;
 };
 
@@ -11,19 +13,18 @@ const handleRejected = (state, action) => {
 };
 
 const contactsSlice = createSlice({
-  name: "contacts",
-  initialState: {
-    items: [],
+  name: 'contacts',
+  initialState: contactsAdapter.getInitialState({
     isLoading: false,
     error: null,
-  },
-  extraReducers: (builder) => {
+  }),
+  extraReducers: builder => {
     builder
       .addCase(fetchContacts.pending, handlePending)
       .addCase(fetchContacts.fulfilled, (state, action) => {
         state.isLoading = false;
         state.error = null;
-        state.items = action.payload;
+        contactsAdapter.setAll(state, action.payload);
       })
       .addCase(fetchContacts.rejected, handleRejected)
 
@@ -31,7 +32,7 @@ const contactsSlice = createSlice({
       .addCase(addContact.fulfilled, (state, action) => {
         state.isLoading = false;
         state.error = null;
-        state.items.push(action.payload);
+        contactsAdapter.addOne(state, action.payload);
       })
       .addCase(addContact.rejected, handleRejected)
 
@@ -39,7 +40,7 @@ const contactsSlice = createSlice({
       .addCase(deleteContact.fulfilled, (state, action) => {
         state.isLoading = false;
         state.error = null;
-        state.items = state.items.filter((contact) => contact.id !== action.payload);
+        contactsAdapter.removeOne(state, action.payload);
       })
       .addCase(deleteContact.rejected, handleRejected);
   },
