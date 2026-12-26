@@ -1,6 +1,7 @@
 # Phonebook
 
-React and Redux Toolkit application for managing contacts through a MockAPI backend.
+React and Redux Toolkit application with JWT authentication and private
+contacts backed by the GoIT Connections API.
 
 ## Commands
 

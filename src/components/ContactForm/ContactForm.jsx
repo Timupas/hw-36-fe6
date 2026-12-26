@@ -24,7 +24,7 @@ export const ContactForm = () => {
       return;
     }
 
-    dispatch(addContact({ name: trimmedName, phone: trimmedPhone }));
+    dispatch(addContact({ name: trimmedName, number: trimmedPhone }));
     setName('');
     setPhone('');
   };

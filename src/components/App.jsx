@@ -1,30 +1,43 @@
 import { useEffect } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
-import { fetchContacts } from '../redux/operations';
-import { selectError, selectIsLoading } from '../redux/selectors';
-import { ContactForm } from './ContactForm/ContactForm';
-import { Filter } from './Filter/Filter';
-import { ContactList } from './ContactList/ContactList';
-import styles from './App.module.css';
+import { Navigate, Route, Routes } from 'react-router-dom';
+import { refreshUser } from '../redux/authOperations';
+import { selectIsRefreshing } from '../redux/authSelectors';
+import { ContactsPage } from '../pages/ContactsPage';
+import { LoginPage } from '../pages/LoginPage';
+import { RegisterPage } from '../pages/RegisterPage';
+import { AppBar } from './AppBar/AppBar';
+import { PrivateRoute } from './PrivateRoute';
+import { RestrictedRoute } from './RestrictedRoute';
 
 export const App = () => {
   const dispatch = useDispatch();
-  const isLoading = useSelector(selectIsLoading);
-  const error = useSelector(selectError);
+  const isRefreshing = useSelector(selectIsRefreshing);
 
   useEffect(() => {
-    dispatch(fetchContacts());
+    dispatch(refreshUser());
   }, [dispatch]);
 
-  return (
-    <div className={styles.container}>
-      <h1 className={styles.title}>Phonebook</h1>
-      <ContactForm />
-      <h2 className={styles.subtitle}>Contacts</h2>
-      <Filter />
-      {isLoading && !error && <p className={styles.status}>Loading...</p>}
-      {error && <p className={styles.error}>Error: {error}</p>}
-      <ContactList />
-    </div>
+  return isRefreshing ? (
+    <p>Refreshing user...</p>
+  ) : (
+    <>
+      <AppBar />
+      <Routes>
+        <Route
+          path="/register"
+          element={<RestrictedRoute component={RegisterPage} />}
+        />
+        <Route
+          path="/login"
+          element={<RestrictedRoute component={LoginPage} />}
+        />
+        <Route
+          path="/contacts"
+          element={<PrivateRoute component={ContactsPage} />}
+        />
+        <Route path="*" element={<Navigate to="/contacts" replace />} />
+      </Routes>
+    </>
   );
 };
